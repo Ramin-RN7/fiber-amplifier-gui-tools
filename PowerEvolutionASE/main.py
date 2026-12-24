@@ -12,6 +12,7 @@ from PyQt5.QtWidgets import QApplication, QWidget, QLabel
 from PyQt5 import QtWidgets
 from PyQt5.QtWidgets import QMainWindow, QWidget, QPushButton, QLineEdit,QInputDialog
 import re
+import math
 
 
 
@@ -333,6 +334,32 @@ class App(QWidget):
 
         self.show()
 
+    def check_ranges(self):
+        """Further input checks, run after the basic ones. Returns a message, or None if all is well."""
+        boxes = [self.lengthofFiber, self.ionNumberDensity, self.coreRadius, self.coreNA, self.backgroundLoss,
+                 self.forwardsignalwavelength, self.forwardsignalinputpower, self.forwardpumpwavelength,
+                 self.forwardpumpinputpower, self.aseshortestwavelength, self.aselongestwavelength]
+        if not all(math.isfinite(float(box.text())) for box in boxes):
+            return 'Inputs must be finite numbers, not nan or inf.'
+        if float(self.ionNumberDensity.text()) > 9e25:
+            return 'Ion Number Density must not be above 9e25! (Parameter 2)'
+        for name, box in (('Forward Signal Wave Length', self.forwardsignalwavelength),
+                          ('Forward Pump Wave Length', self.forwardpumpwavelength),
+                          ('ASE Shortest Wave Length', self.aseshortestwavelength),
+                          ('ASE Longest Wave Length', self.aselongestwavelength)):
+            if not 885e-9 <= float(box.text()) <= 1140e-9:
+                return name + ' must be from 885e-9 to 1140e-9 m, the range of the ytterbium spectra.'
+        if float(self.aseshortestwavelength.text()) >= float(self.aselongestwavelength.text()):
+            return 'ASE Shortest Wave Length must be smaller than ASE Longest Wave Length!'
+        return None
+
+    def show_warning(self, message):
+        msg = QMessageBox()
+        msg.setWindowTitle("Attention")
+        msg.setText(message)
+        msg.setIcon(QMessageBox.Warning)
+        msg.exec_()
+
     @pyqtSlot()
 
     def show_info1(self):
@@ -346,7 +373,8 @@ class App(QWidget):
         msg = QMessageBox()
         msg.setWindowTitle("Ion Number Density")
         msg.setText('Number of ytterbium ions per cubic metre in the doped core. Together with the fiber length it '
-                    'shapes the gain. Use a positive value up to 9e25. The sample value is 2e25.')
+                    'shapes the gain. Use a positive value up to 9e25 (very high values can make the '
+                    'calculation fail). The sample value is 2e25.')
         msg.setIcon(QMessageBox.Information)
         msg.exec_()
 
@@ -385,7 +413,7 @@ class App(QWidget):
                     " in the left.\n**The 6 parameters in the right are the default parameters."
                     " Change them only if you are sure of their new value. You can reset the values of the default "
                     "parameters to their default values with the help of 'Reset Default Parameters' button."
-                    " Changing the default parameters may result in the crashing of the software, So they should be "
+                    " Changing the default parameters may make the simulation fail, so they should be "
                     "changed slightly in their own default value's range!")
         msg.setIcon(QMessageBox.Information)
         msg.exec_()
@@ -496,6 +524,11 @@ class App(QWidget):
             input_error = 1
 
         if input_error == 0:
+            message = self.check_ranges()
+            if message:
+                input_error = 1
+
+        if input_error == 0:
 
             msg = QMessageBox()
             msg.setWindowTitle("Attention")
@@ -503,28 +536,29 @@ class App(QWidget):
             msg.setIcon(QMessageBox.Information)
             msg.exec_()
 
-            fiber = YbDopedFiber(length=float(self.lengthofFiber.text()),
-                                 core_radius=float(self.coreRadius.text()),
-                                 ion_number_density=float(self.ionNumberDensity.text()),
-                                 background_loss=float(self.backgroundLoss.text()),
-                                 core_na=float(self.coreNA.text()))
+            try:
+                fiber = YbDopedFiber(length=float(self.lengthofFiber.text()),
+                                     core_radius=float(self.coreRadius.text()),
+                                     ion_number_density=float(self.ionNumberDensity.text()),
+                                     background_loss=float(self.backgroundLoss.text()),
+                                     core_na=float(self.coreNA.text()))
 
-            simulation = SteadyStateSimulation(fiber=fiber)
-            simulation.add_forward_signal(wl=float(self.forwardsignalwavelength.text()),
-                                          input_power=float(self.forwardsignalinputpower.text()))
-            simulation.add_forward_pump(wl=float(self.forwardpumpwavelength.text()),
-                                        input_power=float(self.forwardpumpinputpower.text()))
-            simulation.add_ase(wl_start=float(self.aseshortestwavelength.text()),
-                               wl_end=float(self.aselongestwavelength.text()), n_bins=80)
+                simulation = SteadyStateSimulation(fiber=fiber)
+                simulation.add_forward_signal(wl=float(self.forwardsignalwavelength.text()),
+                                              input_power=float(self.forwardsignalinputpower.text()))
+                simulation.add_forward_pump(wl=float(self.forwardpumpwavelength.text()),
+                                            input_power=float(self.forwardpumpinputpower.text()))
+                simulation.add_ase(wl_start=float(self.aseshortestwavelength.text()),
+                                   wl_end=float(self.aselongestwavelength.text()), n_bins=80)
 
-            result = simulation.run(tol=1e-5)
-            result.plot()
+                result = simulation.run(tol=1e-5)
+                result.plot()
+            except Exception as error:
+                self.show_warning('The calculation failed, so do not use any plot from this run. '
+                                  'Try values closer to the sample and default ones.\n\n'
+                                  '{}: {}'.format(type(error).__name__, error))
         else:
-            msg = QMessageBox()
-            msg.setWindowTitle("Attention")
-            msg.setText(message)
-            msg.setIcon(QMessageBox.Warning)
-            msg.exec_()
+            self.show_warning(message)
 ###################################################################################
 
 if __name__ == '__main__':

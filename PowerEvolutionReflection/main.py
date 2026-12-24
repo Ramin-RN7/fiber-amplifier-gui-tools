@@ -12,6 +12,7 @@ from PyQt5.QtWidgets import QApplication, QWidget, QLabel
 from PyQt5 import QtWidgets
 from PyQt5.QtWidgets import QMainWindow, QWidget, QPushButton, QLineEdit,QInputDialog
 import re
+import math
 from pyfiberamp.dynamic import DynamicSimulation
 from pyfiberamp.steady_state import SteadyStateSimulation
 from pyfiberamp.fibers import YbDopedFiber
@@ -345,6 +346,51 @@ class App(QWidget):
 
         self.show()
 
+    def check_ranges(self):
+        """Further input checks, run after the basic ones. Returns a message, or None if all is well."""
+        boxes = [self.lengthofFiber, self.ionNumberDensity, self.coreRadius, self.coreNA, self.backgroundLoss,
+                 self.PumpWavelength, self.PumpPower, self.SignalWaveLength, self.SignalPower,
+                 self.EndReflectanceWithoutAngle]
+        if not all(math.isfinite(float(box.text())) for box in boxes):
+            return 'Inputs must be finite numbers, not nan or inf.'
+        if float(self.ionNumberDensity.text()) > 9e25:
+            return 'Ion Number Density must not be above 9e25! (Parameter 2)'
+        for name, box in (('Pump Wavelength', self.PumpWavelength), ('Signal Wave Length', self.SignalWaveLength)):
+            if not 885e-9 <= float(box.text()) <= 1140e-9:
+                return name + ' must be from 885e-9 to 1140e-9 m, the range of the ytterbium spectra.'
+        if float(self.EndReflectanceWithoutAngle.text()) > 1:
+            return 'End Reflectance Without Angle must not be above 1!'
+        for name, box, low, high in (('Spatial Nodes', self.SpatialNodes, 10, 5000),
+                                     ('Time Steps', self.TimeSteps, 1, 10000000)):
+            try:
+                value = int(box.text())
+            except ValueError:
+                return name + ' must be a whole number, written without a point or exponent.'
+            if not low <= value <= high:
+                return '{} must be from {} to {}.'.format(name, low, high)
+        return None
+
+    def solvers_disagree(self, dynamic, steady_state):
+        """Compares the output powers of the two back-reflection runs. Returns a message, or None."""
+        first = dynamic.make_result_dict()
+        second = steady_state.make_result_dict()
+        for channel, label in (('amplified_signal', 'forward signal'), ('backreflection', 'back-reflected signal')):
+            a = first[channel]['output_power']
+            b = second[channel]['output_power']
+            if not (math.isfinite(a) and math.isfinite(b)) or abs(a - b) > max(0.05 * abs(b), 1e-4):
+                return ('Do not trust these results: the two solvers disagree on the {} output '
+                        '({:.1f} mW dynamic, {:.1f} mW steady state), so at least one is wrong for these '
+                        'inputs. Try values closer to the sample and default ones.'.format(label, a * 1000,
+                                                                                             b * 1000))
+        return None
+
+    def show_warning(self, message):
+        msg = QMessageBox()
+        msg.setWindowTitle("Attention")
+        msg.setText(message)
+        msg.setIcon(QMessageBox.Warning)
+        msg.exec_()
+
     @pyqtSlot()
 
     def show_info1(self):
@@ -358,7 +404,8 @@ class App(QWidget):
         msg = QMessageBox()
         msg.setWindowTitle("Ion Number Density")
         msg.setText('Number of ytterbium ions per cubic metre in the doped core. Together with the fiber length it '
-                    'shapes the gain. Use a positive value up to 9e25. The sample value is 1e25.')
+                    'shapes the gain. Use a positive value up to 9e25 (very high values can make the '
+                    'calculation fail). The sample value is 1e25.')
         msg.setIcon(QMessageBox.Information)
         msg.exec_()
 
@@ -402,7 +449,7 @@ class App(QWidget):
                     " in the left.\n**The 7 parameters in the right are the default parameters."
                     " Change them only if you are sure of their new value. You can reset the values of the default "
                     "parameters to their default values with the help of 'Reset Default Parameters' button."
-                    " Changing the default parameters may result in the crashing of the software, So they should be "
+                    " Changing the default parameters may make the simulation fail, so they should be "
                     "changed slightly in their own default value's range!\n"
 )
         msg.setIcon(QMessageBox.Information)
@@ -515,6 +562,11 @@ class App(QWidget):
             input_error = 1
 
         if input_error == 0:
+            message = self.check_ranges()
+            if message:
+                input_error = 1
+
+        if input_error == 0:
 
             msg = QMessageBox()
             msg.setWindowTitle("Attention")
@@ -522,49 +574,52 @@ class App(QWidget):
             msg.setIcon(QMessageBox.Information)
             msg.exec_()
 
-            fiber = YbDopedFiber(length=float(self.lengthofFiber.text()),
-                                 core_radius=float(self.coreRadius.text()),
-                                 ion_number_density=float(self.ionNumberDensity.text()),
-                                 background_loss=float(self.backgroundLoss.text()),
-                                 core_na=float(self.coreNA.text()))
-####################################################################################################
-            simulation = DynamicSimulation(max_time_steps=int(self.TimeSteps.text()), fiber=fiber)
-            simulation.add_forward_pump(wl=float(self.PumpWavelength.text()), input_power=float(self.PumpPower.text()))
-            simulation.add_forward_signal(wl=float(self.SignalWaveLength.text()),
-                                          input_power=float(self.SignalPower.text()),
-                                          channel_id='amplified_signal',
-                                          reflection_target_id='backreflection',
-                                          reflectance=float(self.EndReflectanceWithoutAngle.text()))
-            simulation.add_backward_signal(wl=float(self.SignalWaveLength.text()),
-                                           input_power=0.0,
-                                           channel_id='backreflection')
-            result = simulation.run(int(self.SpatialNodes.text()), dt=1e-7, stop_at_steady_state=True)
-            result.plot_power_evolution()
-            simulation_improved = DynamicSimulation(max_time_steps=int(self.TimeSteps.text()), fiber=fiber)
-            simulation_improved.add_forward_pump(wl=float(self.PumpWavelength.text()), input_power=float(self.PumpPower.text()))
-            simulation_improved.add_forward_signal(wl=float(self.SignalWaveLength.text()),
-                                                   input_power=float(self.SignalPower.text()))
-            result_improved = simulation_improved.run(int(self.SpatialNodes.text()), dt=1e-7, stop_at_steady_state=True)
-            result_improved.plot_power_evolution()
-            simulation = SteadyStateSimulation(fiber=fiber)
-            simulation.add_forward_pump(wl=float(self.PumpWavelength.text()), input_power=float(self.PumpPower.text()))
-            simulation.add_forward_signal(wl=float(self.SignalWaveLength.text()),
-                                          input_power=float(self.SignalPower.text()),
-                                          channel_id='amplified_signal',
-                                          reflection_target_id='backreflection',
-                                          reflectance=float(self.EndReflectanceWithoutAngle.text()))
-            simulation.add_backward_signal(wl=float(self.SignalWaveLength.text()),
-                                           input_power=0.0,
-                                           channel_id='backreflection')
-            ss_result = simulation.run(tol=1e-7)
-            ss_result.plot_power_evolution()
-####################################################################################################
+            try:
+                fiber = YbDopedFiber(length=float(self.lengthofFiber.text()),
+                                     core_radius=float(self.coreRadius.text()),
+                                     ion_number_density=float(self.ionNumberDensity.text()),
+                                     background_loss=float(self.backgroundLoss.text()),
+                                     core_na=float(self.coreNA.text()))
+                simulation = DynamicSimulation(max_time_steps=int(self.TimeSteps.text()), fiber=fiber)
+                simulation.add_forward_pump(wl=float(self.PumpWavelength.text()), input_power=float(self.PumpPower.text()))
+                simulation.add_forward_signal(wl=float(self.SignalWaveLength.text()),
+                                              input_power=float(self.SignalPower.text()),
+                                              channel_id='amplified_signal',
+                                              reflection_target_id='backreflection',
+                                              reflectance=float(self.EndReflectanceWithoutAngle.text()))
+                simulation.add_backward_signal(wl=float(self.SignalWaveLength.text()),
+                                               input_power=0.0,
+                                               channel_id='backreflection')
+                result = simulation.run(int(self.SpatialNodes.text()), dt=1e-7, stop_at_steady_state=True)
+                result.plot_power_evolution()
+                simulation_improved = DynamicSimulation(max_time_steps=int(self.TimeSteps.text()), fiber=fiber)
+                simulation_improved.add_forward_pump(wl=float(self.PumpWavelength.text()), input_power=float(self.PumpPower.text()))
+                simulation_improved.add_forward_signal(wl=float(self.SignalWaveLength.text()),
+                                                       input_power=float(self.SignalPower.text()))
+                result_improved = simulation_improved.run(int(self.SpatialNodes.text()), dt=1e-7, stop_at_steady_state=True)
+                result_improved.plot_power_evolution()
+                simulation = SteadyStateSimulation(fiber=fiber)
+                simulation.add_forward_pump(wl=float(self.PumpWavelength.text()), input_power=float(self.PumpPower.text()))
+                simulation.add_forward_signal(wl=float(self.SignalWaveLength.text()),
+                                              input_power=float(self.SignalPower.text()),
+                                              channel_id='amplified_signal',
+                                              reflection_target_id='backreflection',
+                                              reflectance=float(self.EndReflectanceWithoutAngle.text()))
+                simulation.add_backward_signal(wl=float(self.SignalWaveLength.text()),
+                                               input_power=0.0,
+                                               channel_id='backreflection')
+                ss_result = simulation.run(tol=1e-7)
+                ss_result.plot_power_evolution()
+
+                warning = self.solvers_disagree(result, ss_result)
+                if warning:
+                    self.show_warning(warning)
+            except Exception as error:
+                self.show_warning('The calculation failed, so do not use any plot from this run. '
+                                  'Try values closer to the sample and default ones.\n\n'
+                                  '{}: {}'.format(type(error).__name__, error))
         else:
-            msg = QMessageBox()
-            msg.setWindowTitle("Attention")
-            msg.setText(message)
-            msg.setIcon(QMessageBox.Warning)
-            msg.exec_()
+            self.show_warning(message)
 ###################################################################################
 
 if __name__ == '__main__':
