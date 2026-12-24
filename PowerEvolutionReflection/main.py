@@ -239,7 +239,7 @@ class App(QWidget):
         button3.clicked.connect(self.show_about)
 
         button4 = QPushButton('Clear All', self)
-        button4.move(110, 520)
+        button4.move(125, 520)
         button4.setStyleSheet("QPushButton"
                               "{"
                               "background-color : lightyellow;"

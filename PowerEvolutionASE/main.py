@@ -53,7 +53,7 @@ class App(QWidget):
                                              " in the amplifier and the amplified spontaneous emission (ASE) spectra."
                                              , self)
         self.introduction.setStyleSheet("color:black; font:italic")
-        self.introduction.move(15, 75)
+        self.introduction.move(10, 75)
 
         # Length
         self.lengthofFiber = QtWidgets.QLabel("1- Length of Fiber (m)", self)
@@ -227,7 +227,7 @@ class App(QWidget):
         button3.clicked.connect(self.show_about)
 
         button4 = QPushButton('Clear All', self)
-        button4.move(110, 470)
+        button4.move(125, 470)
         button4.setStyleSheet("QPushButton"
                               "{"
                               "background-color : lightyellow;"
