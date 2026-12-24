@@ -97,7 +97,7 @@ class App(QWidget):
         self.coreNA.resize(75, 25)
 
         # Background Loss
-        self.backgroundLoss = QtWidgets.QLabel("5- Background Loss", self)
+        self.backgroundLoss = QtWidgets.QLabel("5- Background Loss (1/m)", self)
         self.backgroundLoss.setStyleSheet("font: bold; color:darkblue")
         self.backgroundLoss.move(35, 365)
         self.backgroundLoss.resize(200, 25)
@@ -381,7 +381,9 @@ class App(QWidget):
     def show_info5(self):
         msg = QMessageBox()
         msg.setWindowTitle("Background Loss")
-        msg.setText("[2022 help text removed before publication: it was copied from a manufacturer's website.]")
+        msg.setText('Loss of the fiber apart from the dopant absorption. Enter it as a linear loss coefficient in 1/m, '
+                    'which is what PyFiberAmp expects (not dB/m or dB/km). To convert from dB/km, multiply by '
+                    '0.00023. Use 0 to neglect it.')
         msg.setIcon(QMessageBox.Information)
         msg.exec_()
 
