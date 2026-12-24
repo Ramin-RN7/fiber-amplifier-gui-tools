@@ -27,7 +27,7 @@ class App(QWidget):
 
     def __init__(self):
         super().__init__()
-        self.setStyleSheet("background-color: rgb(254, 254, 252);")
+        self.setStyleSheet("background-color: rgb(254, 254, 252); font-size: 11px;")
         self.title = 'PowerEvolutionReflection'
         self.left = 600
         self.top = 200
