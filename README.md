@@ -26,12 +26,14 @@ watts and background loss in 1/m.
 
 - **PyFiberAmp:** the fiber model, the spectra data, both solvers and the plots.
 - **PyFiberAmp's examples:** the simulation set-up and sample values of the ASE tool follow the example in the
-  library's README. The reflection tool follows the notebook *Dynamic example 3 - Amplifier with end
-  reflection*, and part of its "Information" text comes from that notebook. The first sentence of the "About"
-  text comes from the library's README.
-- **My work (2022):** the two graphical interfaces, the input fields with sample and default values, the input
-  error handling, the help buttons, and running the three reflection cases so they can be compared. I sent the
-  code to the author of PyFiberAmp and adjusted the program after his feedback.
+  library's README. The reflection tool follows the notebook
+  [*Dynamic example 3 - Amplifier with end reflection*](https://github.com/Jomiri/pyfiberamp/blob/dbc1bad247d698ea7931c84c85fd89cf67286de7/examples/Dynamic%20example%203%20-%20Amplifier%20with%20end%20reflection.ipynb).
+  Its three calculations (dynamic solver with and without the reflection, steady-state solver with it), the
+  comparison between them and the sample values come from that notebook, and so does part of the "Information"
+  text. The first sentence of the "About" text comes from the library's README.
+- **My work (2022):** the two graphical interfaces around these calculations, the input fields with sample and
+  default values, the input error handling and the help buttons. I sent the code to the author of PyFiberAmp and
+  adjusted the program after his feedback.
 
 ## Changes made in 2026 (AI-assisted)
 
