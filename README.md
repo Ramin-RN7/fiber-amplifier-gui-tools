@@ -44,9 +44,10 @@ Before publishing, I updated the tools with AI assistance. Each change is in a s
   windows.
 - Added the tests, the requirements files and this README.
 
-The tag `2022-baseline` holds the 2022 program files. They differ from my originals in one way: three help
+The [first commit](https://github.com/Ramin-RN7/fiber-amplifier-gui-tools/commit/1e820d693c9f378a8a3f8a6f414a40e16f607bbd)
+holds the 2022 program files. They differ from my originals in one way: three help
 texts that I had copied from websites are replaced by a placeholder. The pictures, the Word copies of the code
-and my internship report are not part of this repository. The baseline is kept for comparison; with the library
+and my internship report are not part of this repository. That commit is kept for comparison; with the library
 versions below, its plot windows close right after opening.
 
 ## Install and run
