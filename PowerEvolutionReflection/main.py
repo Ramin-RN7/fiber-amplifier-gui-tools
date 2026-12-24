@@ -19,6 +19,7 @@ from PyQt5 import QtWidgets
 from PyQt5.QtWidgets import QMainWindow, QWidget, QPushButton, QLineEdit,QInputDialog
 import re
 import math
+import matplotlib.pyplot as plt
 from pyfiberamp.dynamic import DynamicSimulation
 from pyfiberamp.steady_state import SteadyStateSimulation
 from pyfiberamp.fibers import YbDopedFiber
@@ -598,12 +599,14 @@ class App(QWidget):
                                                channel_id='backreflection')
                 result = simulation.run(int(self.SpatialNodes.text()), dt=1e-7, stop_at_steady_state=True)
                 result.plot_power_evolution()
+                plt.gcf().canvas.manager.set_window_title('With back-reflection (dynamic solver)')
                 simulation_improved = DynamicSimulation(max_time_steps=int(self.TimeSteps.text()), fiber=fiber)
                 simulation_improved.add_forward_pump(wl=float(self.PumpWavelength.text()), input_power=float(self.PumpPower.text()))
                 simulation_improved.add_forward_signal(wl=float(self.SignalWaveLength.text()),
                                                        input_power=float(self.SignalPower.text()))
                 result_improved = simulation_improved.run(int(self.SpatialNodes.text()), dt=1e-7, stop_at_steady_state=True)
                 result_improved.plot_power_evolution()
+                plt.gcf().canvas.manager.set_window_title('Without back-reflection (dynamic solver)')
                 simulation = SteadyStateSimulation(fiber=fiber)
                 simulation.add_forward_pump(wl=float(self.PumpWavelength.text()), input_power=float(self.PumpPower.text()))
                 simulation.add_forward_signal(wl=float(self.SignalWaveLength.text()),
@@ -616,6 +619,7 @@ class App(QWidget):
                                                channel_id='backreflection')
                 ss_result = simulation.run(tol=1e-7)
                 ss_result.plot_power_evolution()
+                plt.gcf().canvas.manager.set_window_title('With back-reflection (steady-state solver)')
 
                 warning = self.solvers_disagree(result, ss_result)
                 if warning:

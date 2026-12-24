@@ -19,6 +19,7 @@ from PyQt5 import QtWidgets
 from PyQt5.QtWidgets import QMainWindow, QWidget, QPushButton, QLineEdit,QInputDialog
 import re
 import math
+import matplotlib.pyplot as plt
 
 
 
@@ -559,6 +560,8 @@ class App(QWidget):
 
                 result = simulation.run(tol=1e-5)
                 result.plot()
+                for number, title in zip(plt.get_fignums()[-2:], ('Power along the fiber', 'ASE spectra')):
+                    plt.figure(number).canvas.manager.set_window_title(title)
             except Exception as error:
                 self.show_warning('The calculation failed, so do not use any plot from this run. '
                                   'Try values closer to the sample and default ones.\n\n'
