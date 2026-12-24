@@ -26,7 +26,6 @@ class App(QWidget):
         self.width = 600
         self.height = 500
         self.initUI()
-        self.setWindowIcon(QtGui.QIcon('Pics/OF.jpg'))
 
     def initUI(self):
         self.setWindowTitle(self.title)
@@ -42,7 +41,7 @@ class App(QWidget):
         self.line.move(305, 195)
 
         self.introduction = QtWidgets.QLabel("* This Program demonstrates a core-pumped Ytterbium-Doped"
-                                             "fiber amplifier. The program calculates and plots\n\n the power evolution"
+                                             " fiber amplifier. The program calculates and plots\n\n the power evolution"
                                              " in the amplifier and the amplified spontaneous emission (ASE) spectra."
                                              , self)
         self.introduction.setStyleSheet("color:black; font:italic")
@@ -120,7 +119,7 @@ class App(QWidget):
         self.forwardsignalwavelength.setStyleSheet('QLineEdit {background-color:lightgreen}')
         self.forwardsignalwavelength.resize(75, 25)
 
-        self.forwardsignalinputpower = QtWidgets.QLabel("Forward Singnal Input Power", self)
+        self.forwardsignalinputpower = QtWidgets.QLabel("Forward Signal Input Power", self)
         self.forwardsignalinputpower.setStyleSheet("font: bold; color:darkgreen")
         self.forwardsignalinputpower.move(325, 245)
         self.forwardsignalinputpower.resize(200, 25)
@@ -187,7 +186,7 @@ class App(QWidget):
                              "}"
                              )
 
-        button1.setIcon(QIcon('Pics/tick.png'))
+        button1.setIcon(self.style().standardIcon(QtWidgets.QStyle.SP_DialogApplyButton))
         button1.clicked.connect(self.on_click)
 
 
@@ -216,7 +215,7 @@ class App(QWidget):
                               "background-color : grey;"
                               "}"
                               )
-        button3.setIcon(QIcon('Pics/info.png'))
+        button3.setIcon(self.style().standardIcon(QtWidgets.QStyle.SP_MessageBoxInformation))
         button3.clicked.connect(self.show_about)
 
         button4 = QPushButton('Clear All', self)
@@ -243,7 +242,7 @@ class App(QWidget):
                               "background-color : grey;"
                               "}"
                               )
-        button5.setIcon(QIcon('Pics/Information.png'))
+        button5.setIcon(self.style().standardIcon(QtWidgets.QStyle.SP_MessageBoxInformation))
         button5.clicked.connect(self.show_info1)
 
         button6 = QPushButton('', self)
@@ -257,7 +256,7 @@ class App(QWidget):
                               "background-color : grey;"
                               "}"
                               )
-        button6.setIcon(QIcon('Pics/Information.png'))
+        button6.setIcon(self.style().standardIcon(QtWidgets.QStyle.SP_MessageBoxInformation))
         button6.clicked.connect(self.show_info2)
 
         button7 = QPushButton('', self)
@@ -271,7 +270,7 @@ class App(QWidget):
                               "background-color : grey;"
                               "}"
                               )
-        button7.setIcon(QIcon('Pics/Information.png'))
+        button7.setIcon(self.style().standardIcon(QtWidgets.QStyle.SP_MessageBoxInformation))
         button7.clicked.connect(self.show_info3)
 
         button8 = QPushButton('', self)
@@ -285,7 +284,7 @@ class App(QWidget):
                               "background-color : grey;"
                               "}"
                               )
-        button8.setIcon(QIcon('Pics/Information.png'))
+        button8.setIcon(self.style().standardIcon(QtWidgets.QStyle.SP_MessageBoxInformation))
         button8.clicked.connect(self.show_info4)
 
         button9 = QPushButton('', self)
@@ -299,7 +298,7 @@ class App(QWidget):
                               "background-color : grey;"
                               "}"
                               )
-        button9.setIcon(QIcon('Pics/Information.png'))
+        button9.setIcon(self.style().standardIcon(QtWidgets.QStyle.SP_MessageBoxInformation))
         button9.clicked.connect(self.show_info5)
 
         button10 = QPushButton('Information', self)
@@ -313,7 +312,7 @@ class App(QWidget):
                               "background-color : grey;"
                               "}"
                               )
-        button10.setIcon(QIcon('Pics/info.png'))
+        button10.setIcon(self.style().standardIcon(QtWidgets.QStyle.SP_MessageBoxInformation))
         button10.clicked.connect(self.show_totalinfo)
 
         button11 = QPushButton('Reset Default Parameters', self)
@@ -340,33 +339,30 @@ class App(QWidget):
         msg = QMessageBox()
         msg.setWindowTitle("Length of Fiber")
         msg.setText('Length of the fiber should be a positive number. The unit is Meter!')
-        msg.setWindowIcon(QtGui.QIcon('Pics/OF.jpg'))
         msg.setIcon(QMessageBox.Information)
         msg.exec_()
 
     def show_info2(self):
         msg = QMessageBox()
         msg.setWindowTitle("Ion Number Density")
-        msg.setText('The exact gain shape profile of Ytt-Erbium doped fiber amplifiers are depends on fiber '
-                    'length and Ytt-Erbium ion densities. The upper limit for this parameter is 9e25 please do not '
-                    'exceed this limit in the program. The default value for this parameter is 2e25!')
-        msg.setWindowIcon(QtGui.QIcon('Pics/OF.jpg'))
+        msg.setText('Number of ytterbium ions per cubic metre in the doped core. Together with the fiber length it '
+                    'shapes the gain. Use a positive value up to 9e25. The sample value is 2e25.')
         msg.setIcon(QMessageBox.Information)
         msg.exec_()
 
     def show_info3(self):
         msg = QMessageBox()
         msg.setWindowTitle("Core's Radius")
-        msg.setText("[2022 help text removed before publication: it was copied from Wikipedia.]")
-        msg.setWindowIcon(QtGui.QIcon('Pics/OF.jpg'))
+        msg.setText('Radius of the doped core in metres (half the core diameter). '
+                    'The sample value is 3e-6 m, a core of 6 μm diameter.')
         msg.setIcon(QMessageBox.Information)
         msg.exec_()
 
     def show_info4(self):
         msg = QMessageBox()
         msg.setWindowTitle("Core's Numerical Aperture")
-        msg.setText("[2022 help text removed before publication: it was copied from a manufacturer's website.]")
-        msg.setWindowIcon(QtGui.QIcon('Pics/OF.jpg'))
+        msg.setText('Numerical aperture (NA) of the core. It follows from the refractive indices of core and cladding '
+                    'and sets the range of angles the fiber can guide. The sample value is 0.12.')
         msg.setIcon(QMessageBox.Information)
         msg.exec_()
 
@@ -374,23 +370,21 @@ class App(QWidget):
         msg = QMessageBox()
         msg.setWindowTitle("Background Loss")
         msg.setText("[2022 help text removed before publication: it was copied from a manufacturer's website.]")
-        msg.setWindowIcon(QtGui.QIcon('Pics/OF.jpg'))
         msg.setIcon(QMessageBox.Information)
         msg.exec_()
 
     def show_totalinfo(self):
         msg = QMessageBox()
-        msg.setWindowTitle("Background Loss")
+        msg.setWindowTitle("Information")
         msg.setText("**This Simulation is a steady state simulation using Giles model without Raman scattering.\n"
                     "**The 5 parameters in the left side are the main parameters. Their values can be assigned with the "
                     "help of their info button next to them, also, sample parameters can be assigned to them with the "
-                    "help of 'Sample Parameters' button. The 'Clear All' buton only affects our 5 parameters"
+                    "help of 'Sample Parameters' button. The 'Clear All' button only affects our 5 parameters"
                     " in the left.\n**The 6 parameters in the right are the default parameters."
-                    "Change them only if you are sure of their new value. You can reset the values of the default "
+                    " Change them only if you are sure of their new value. You can reset the values of the default "
                     "parameters to their default values with the help of 'Reset Default Parameters' button."
-                    "Changing the default parameters may result in the crashing of the software, So they should be "
+                    " Changing the default parameters may result in the crashing of the software, So they should be "
                     "changed slightly in their own default value's range!")
-        msg.setWindowIcon(QtGui.QIcon('Pics/OF.jpg'))
         msg.setIcon(QMessageBox.Information)
         msg.exec_()
 
@@ -401,7 +395,6 @@ class App(QWidget):
                     'fiber amplifiers and fiber lasers partly based on the Giles model.\nIf you need more information '
                     ' about the library itself and its functions, you can visit https://www.pyfiberamp.com/.\n\n\n'
                     '\t\t\t\t\t\t\t*Ramin Nassiri*')
-        msg.setWindowIcon(QtGui.QIcon('Pics/OF.jpg'))
         msg.setIcon(QMessageBox.Information)
         msg.exec_()
 
@@ -505,7 +498,6 @@ class App(QWidget):
             msg = QMessageBox()
             msg.setWindowTitle("Attention")
             msg.setText('Simulation May Take a long time. Press OK and Be Patient!')
-            msg.setWindowIcon(QtGui.QIcon('Pics/OF.jpg'))
             msg.setIcon(QMessageBox.Information)
             msg.exec_()
 
@@ -529,7 +521,6 @@ class App(QWidget):
             msg = QMessageBox()
             msg.setWindowTitle("Attention")
             msg.setText(message)
-            msg.setWindowIcon(QtGui.QIcon('Pics/OF.jpg'))
             msg.setIcon(QMessageBox.Warning)
             msg.exec_()
 ###################################################################################
