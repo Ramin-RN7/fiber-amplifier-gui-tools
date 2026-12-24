@@ -2,7 +2,8 @@
 # PyQt5-Qt5 (the Qt libraries) is left unpinned on purpose: the available versions differ by operating system.
 pyfiberamp @ git+https://github.com/Jomiri/pyfiberamp@dbc1bad247d698ea7931c84c85fd89cf67286de7
 numpy==1.23.5
-scipy==1.9.3
+# Not older: the maths library in SciPy 1.9.3 crashed on processors it does not recognise (seen on AMD Zen 5).
+scipy==1.11.4
 matplotlib==3.5.3
 PyQt5==5.15.11
 PyQt5-sip==12.20.2

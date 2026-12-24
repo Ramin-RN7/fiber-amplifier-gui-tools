@@ -45,6 +45,8 @@ Before publishing, I updated the tools with AI assistance. Each change is in a s
   Named the plot windows.
 - Made the reflection tool refuse a spatial grid that is too coarse for the dynamic solver, and the ASE tool
   refuse fibers that can use up all the memory.
+- Moved SciPy from 1.9.3 to 1.11.4. The old version crashed on a processor with AMD's Zen 5 design, which its
+  maths library does not recognise. The results did not change.
 - Added the tests, the check of the real windows, the GitHub Actions workflow, the requirements files and this
   README.
 
@@ -79,7 +81,7 @@ uv run python -m pytest
 uv run python tests/gui_smoke.py
 ```
 
-The 22 tests run without a screen. With the sample and default values they expect:
+The 23 tests run without a screen. With the sample and default values they expect:
 
 | Result | Power |
 |---|---|
@@ -89,7 +91,8 @@ The 22 tests run without a screen. With the sample and default values they expec
 
 They also check that the two solvers agree there and for a 30 m fiber with enough spatial nodes, that no more
 power leaves the fiber than enters it, that bad inputs give a message instead of a crash or a plot, and that the
-disagreement warning appears.
+disagreement warning appears. One test repeats the ASE calculation with the maths library's fallback routines,
+where the old SciPy crashed.
 
 `tests/gui_smoke.py` opens both tools on the real display, presses **Simulate** and checks the plot windows, the
 sample values, an invalid input and that labels and buttons fit. It saves pictures in `gui-smoke/`.

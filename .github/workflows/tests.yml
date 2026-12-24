@@ -30,10 +30,12 @@ jobs:
       - name: Tests
         run: |
           set -o pipefail
+          cpu="$(lscpu 2>/dev/null | grep '^Model name' | cut -d: -f2 | xargs || true)"
+          where="${{ runner.os }} (${cpu:-$PROCESSOR_IDENTIFIER})"
           if uv run python -m pytest -q 2>&1 | tee pytest.log; then
-            echo "::notice title=pytest::${{ runner.os }}: $(tail -n 1 pytest.log)"
+            echo "::notice title=pytest::$where: $(tail -n 1 pytest.log)"
           else
-            echo "::error title=pytest::${{ runner.os }}: $(grep -E '^(FAILED|ERROR)|passed|failed' pytest.log | tail -n 5 | tr '\n' ' ')"
+            echo "::error title=pytest::$where: $(grep -E 'Fatal Python error|^(FAILED|ERROR)|passed|failed' pytest.log | head -n 5 | tr '\n' ' ')"
             exit 1
           fi
       - name: Open both windows on the Windows desktop

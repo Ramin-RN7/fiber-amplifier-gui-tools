@@ -1,3 +1,7 @@
+import os
+import subprocess
+import sys
+
 import matplotlib.pyplot as plt
 import pytest
 
@@ -15,6 +19,15 @@ def test_sample_values_give_the_expected_outputs(ase):
     assert ase.output_mw(0, 0) == pytest.approx(217.0, abs=0.5)
     # A passive check: more light cannot leave the fibre than the 2 mW signal and 300 mW pump put in.
     assert sum(channel["output_power"] for channel in channels.values()) <= 0.302
+
+
+def test_sample_values_survive_the_fallback_maths_kernels():
+    """On processors it does not recognise, such as AMD Zen 5, SciPy's OpenBLAS falls back to old "Barcelona"
+    routines, and SciPy 1.9.3 crashed there. Repeat the test above with those routines forced on any PC."""
+    test = f"{__file__}::test_sample_values_give_the_expected_outputs"
+    run = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", test],
+                         env={**os.environ, "OPENBLAS_CORETYPE": "Barcelona"}, capture_output=True, text=True)
+    assert run.returncode == 0, run.stdout[-500:] + run.stderr[-1500:]
 
 
 @pytest.mark.parametrize("field, value, message", [
