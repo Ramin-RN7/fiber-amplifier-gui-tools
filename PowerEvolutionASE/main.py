@@ -1,4 +1,10 @@
+import os
 import sys
+import matplotlib
+# Choose the plot backend here. Left on automatic, Matplotlib 3.5.3 closes the plot windows right
+# after opening them, when PyFiberAmp restores the plot settings it changed.
+if 'MPLBACKEND' not in os.environ:
+    matplotlib.use('Qt5Agg')
 from PyQt5.QtWidgets import QApplication, QWidget, QPushButton
 from PyQt5.QtGui import QIcon
 from PyQt5.QtCore import pyqtSlot
