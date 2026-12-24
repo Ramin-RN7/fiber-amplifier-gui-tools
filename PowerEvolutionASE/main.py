@@ -414,6 +414,7 @@ class App(QWidget):
         msg = QMessageBox()
         msg.setWindowTitle("Information")
         msg.setText("**This Simulation is a steady state simulation using Giles model without Raman scattering.\n"
+                    "**Wavelengths are in metres and powers in watts.\n"
                     "**The 5 parameters in the left side are the main parameters. Their values can be assigned with the "
                     "help of their info button next to them, also, sample parameters can be assigned to them with the "
                     "help of 'Sample Parameters' button. The 'Clear All' button only affects our 5 parameters"

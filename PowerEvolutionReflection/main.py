@@ -51,7 +51,7 @@ class App(QWidget):
 
         self.introduction = QtWidgets.QLabel("* This Program demonstrates a core-pumped Ytterbium-Doped"
                                              " fiber amplifier. It investigates\n\n what happens"
-                                             " if the fiber end is not cleaved and we get Fresnel back-reflection"
+                                             " if the fiber end is not angle-cleaved and we get Fresnel back-reflection"
                                              " to the amplifier.", self)
         self.introduction.setStyleSheet("color:black; font:italic")
         self.introduction.move(15, 75)
@@ -460,9 +460,11 @@ class App(QWidget):
         msg.setText("**This Simulation is a steady state simulation using Giles model without Raman scattering.\n"
                     "**A fiber amplifier with free-space output must be protected from back-reflections by using an "
                     "isolator or angle-cleaving the output fiber facet. In this program, we investigate what "
-                    "happens if the fiber end is not cleaved and we get Fresnel back-reflection to the "
+                    "happens if the fiber end is not angle-cleaved and we get Fresnel back-reflection to the "
                     "amplifier. Even though we are modeling a steady-state situation, we will use the dynamic "
                     "simulation algorithm to apply the reflective boundary condition.\n"
+                    "**The steady-state solver then calculates the same case as a cross-check. Longer or more "
+                    "heavily doped fibers need more spatial nodes. Wavelengths are in metres and powers in watts.\n"
                     "**The 5 parameters in the left side are the main parameters. Their values can be assigned with the"
                     " help of their info button next to them, also, sample parameters can be assigned to them with the "
                     "help of 'Sample Parameters' button. The 'Clear All' button only affects our 5 parameters"
