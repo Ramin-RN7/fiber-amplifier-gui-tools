@@ -16,7 +16,8 @@ excited, and the forward and backward amplified spontaneous emission (ASE) spect
 
 **PowerEvolutionReflection** shows what happens when the fiber end is not angle-cleaved, so part of the signal
 is reflected back into the amplifier. It runs the dynamic solver with and without the reflection, then the
-steady-state solver with the reflection, so the two methods can be compared.
+steady-state solver with the reflection, so the two methods can be compared. Wavelengths are in metres, powers in
+watts and background loss in 1/m.
 
 ![Input window of PowerEvolutionReflection](docs/reflection-window.png)
 ![Amplifier with end reflection for the sample values](docs/reflection-with.png)
@@ -29,8 +30,8 @@ steady-state solver with the reflection, so the two methods can be compared.
   reflection*, and part of its "Information" text comes from that notebook. The first sentence of the "About"
   text comes from the library's README.
 - **My work (2022):** the two graphical interfaces, the input fields with sample and default values, the input
-  error handling, the help buttons, and showing the reflection results next to each other. I sent the code to
-  the author of PyFiberAmp and adjusted the program after his feedback.
+  error handling, the help buttons, and running the three reflection cases so they can be compared. I sent the
+  code to the author of PyFiberAmp and adjusted the program after his feedback.
 
 ## Changes made in 2026 (AI-assisted)
 
@@ -40,9 +41,12 @@ Before publishing, I updated the tools with AI assistance. Each change is in a s
 - Corrected the background loss unit: PyFiberAmp expects 1/m, not dB/km.
 - Added checks for values that crashed the program, and a message when a calculation fails.
 - Added a warning when the two solvers disagree in the reflection tool.
-- Fixed two display problems: plot windows closing right after opening, and cut-off labels. Named the plot
-  windows.
-- Added the tests, the requirements files and this README.
+- Fixed display problems: plot windows closing right after opening, cut-off labels and overlapping buttons.
+  Named the plot windows.
+- Made the reflection tool refuse a spatial grid that is too coarse for the dynamic solver, and the ASE tool
+  refuse fibers that can use up all the memory.
+- Added the tests, the check of the real windows, the GitHub Actions workflow, the requirements files and this
+  README.
 
 The [first commit](https://github.com/Ramin-RN7/fiber-amplifier-gui-tools/commit/1e820d693c9f378a8a3f8a6f414a40e16f607bbd)
 holds the 2022 program files. They differ from my originals in one way: three help
@@ -52,8 +56,9 @@ versions below, its plot windows close right after opening.
 
 ## Install and run
 
-You need Git, Python 3.10 (newer versions cannot load the library's data files) and, for the commands below,
-[uv](https://docs.astral.sh/uv/).
+You need Git and [uv](https://docs.astral.sh/uv/). On Windows 11 both can be installed with
+`winget install --id Git.Git -e` and `winget install --id astral-sh.uv -e` (open a new terminal afterwards).
+Use Python 3.10, which `uv` downloads if it is missing; newer versions cannot load the library's data files.
 
 ```
 git clone https://github.com/Ramin-RN7/fiber-amplifier-gui-tools.git
@@ -71,9 +76,10 @@ In each window, press **Sample Parameters**, then **Reset Default Parameters**, 
 ```
 uv pip install -r requirements-dev.txt
 uv run python -m pytest
+uv run python tests/gui_smoke.py
 ```
 
-The 18 tests run without a screen. With the sample and default values they expect:
+The 22 tests run without a screen. With the sample and default values they expect:
 
 | Result | Power |
 |---|---|
@@ -81,22 +87,32 @@ The 18 tests run without a screen. With the sample and default values they expec
 | Reflection tool, forward / backward output with reflection (dynamic solver) | 448.0 / 159.1 mW |
 | Reflection tool, signal output without reflection (dynamic solver) | 587.7 mW |
 
-They also check that the steady-state solver agrees with the dynamic one within 5 % at these values, that no
-more power leaves the fiber than enters it, that bad inputs give a message instead of a crash or a plot, and
-that the disagreement warning appears.
+They also check that the two solvers agree there and for a 30 m fiber with enough spatial nodes, that no more
+power leaves the fiber than enters it, that bad inputs give a message instead of a crash or a plot, and that the
+disagreement warning appears.
 
-Tested on Ubuntu 24.04 with Python 3.10 on a virtual display. The pinned packages also resolve for Windows and
-macOS, but I have not run the tests there.
+`tests/gui_smoke.py` opens both tools on the real display, presses **Simulate** and checks the plot windows, the
+sample values, an invalid input and that labels and buttons fit. It saves pictures in `gui-smoke/`.
+
+[GitHub Actions](https://github.com/Ramin-RN7/fiber-amplifier-gui-tools/actions) runs the tests on Windows and
+Ubuntu and, on Windows, also the window check. Its Windows machine is Windows Server at 100 % display scaling,
+not a Windows 11 desktop. macOS has not been tested.
 
 ## Limitations
 
-- Only the sample and default values have been checked. Passing the input checks does not mean a result is
-  right.
-- For some inputs the two solvers disagree widely (for example a 30 m fiber). The reflection tool then warns;
-  I have not established which solver is right there. The ASE tool has no second solver to compare with.
-- The window does not respond while a simulation is running, and very long fibers (for example 1000 m) may not
-  finish.
-- The window layout has a fixed size.
+- Results have only been checked in the simulation: the reflection tool's two solvers against each other at the
+  sample values and a few others. The ASE tool has no second solver to compare with. Passing the input checks
+  does not mean a result is right.
+- The dynamic solver needs absorption times node spacing below 1. Otherwise the pump can be lost after the first
+  node: a 30 m fiber with the default 180 nodes gave about 0.06 mW signal output instead of 380 mW. The tool now
+  refuses such grids and says how many nodes it needs. The library's own reflection example also advises checking
+  the node count by running with more.
+- Close to that limit the dynamic solver's back-reflected power is about 5 % below the steady-state solver's. For
+  30 m it was 110.1 mW with 637 nodes and 115.1 mW with 5000, against 115.8 mW.
+- At very high pump power (tens of watts) the dynamic solver can return no numbers. The warning then appears.
+- The ASE tool refuses fibers above a length times ion number density of 2e27. A 100 m fiber at 2e25 already needs
+  about 2.7 GB of memory. Some inputs within the limit still end with "The calculation failed".
+- The window does not respond while a simulation is running, and the window layout has a fixed size.
 
 ## License
 

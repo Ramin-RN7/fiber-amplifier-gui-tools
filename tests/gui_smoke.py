@@ -121,8 +121,10 @@ def try_tool(folder, expected):
 
 def run_checks():
     try:
-        report("{} | Python {} | Qt display: {}".format(
-            platform.platform(), platform.python_version(), app.platformName()))
+        screen = app.primaryScreen()
+        report("{} | Python {} | Qt display: {} {}x{} at {:.0f} DPI".format(
+            platform.platform(), platform.python_version(), app.platformName(), screen.size().width(),
+            screen.size().height(), screen.logicalDotsPerInch()))
         record_results()
         try_tool("PowerEvolutionASE", [(0, 0, 217.0)])
         try_tool("PowerEvolutionReflection", [(0, "amplified_signal", 448.0), (0, "backreflection", 159.1),
