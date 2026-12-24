@@ -350,6 +350,10 @@ class App(QWidget):
             return 'Inputs must be finite numbers, not nan or inf.'
         if float(self.ionNumberDensity.text()) > 9e25:
             return 'Ion Number Density must not be above 9e25! (Parameter 2)'
+        if float(self.lengthofFiber.text()) * float(self.ionNumberDensity.text()) > 2.001e27:  # 100 m at 2e25 still passes
+            return ('This fiber is too long or too heavily doped for this program: length times ion number '
+                    'density must not be above 2e27 (for example 100 m at 2e25). Much more than that can '
+                    'use up all the memory.')
         for name, box in (('Forward Signal Wave Length', self.forwardsignalwavelength),
                           ('Forward Pump Wave Length', self.forwardpumpwavelength),
                           ('ASE Shortest Wave Length', self.aseshortestwavelength),

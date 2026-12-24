@@ -25,6 +25,7 @@ def test_sample_values_give_the_expected_outputs(ase):
     ("ionNumberDensity", "1e26", "above 9e25"),
     ("forwardsignalwavelength", "1550e-9", "885e-9"),
     ("aseshortestwavelength", "1090e-9", "must be smaller"),
+    ("lengthofFiber", "1000", "too long"),
 ])
 def test_bad_input_is_refused_before_calculating(ase, field, value, message):
     ase.run(**{field: value})
