@@ -340,6 +340,7 @@ class App(QWidget):
 ############################################################################################################
 
         self.show()
+        move_onto_screen(self)
 
     def check_ranges(self):
         """Further input checks, run after the basic ones. Returns a message, or None if all is well."""
@@ -566,7 +567,7 @@ class App(QWidget):
                 result = simulation.run(tol=1e-5)
                 result.plot()
                 for number, title in zip(plt.get_fignums()[-2:], ('Power along the fiber', 'ASE spectra')):
-                    plt.figure(number).canvas.manager.set_window_title(title)
+                    name_plot_window(plt.figure(number), title)
             except Exception as error:
                 self.show_warning('The calculation failed, so do not use any plot from this run. '
                                   'Try values closer to the sample and default ones.\n\n'
@@ -575,7 +576,41 @@ class App(QWidget):
             self.show_warning(message)
 ###################################################################################
 
+def move_onto_screen(window):
+    """Moves a window so that it lies inside the visible part of the screen, as far as its size allows."""
+    area = window.screen().availableGeometry()  # the screen without the taskbar
+    frame = window.frameGeometry()
+    window.move(max(area.x(), min(frame.x(), area.x() + area.width() - frame.width())),
+                max(area.y(), min(frame.y(), area.y() + area.height() - frame.height())))
+
+
+def name_plot_window(figure, title):
+    """Gives a plot window its title, and shrinks and moves it if it does not fit on the screen.
+
+    Display scaling leaves less room: a 1920 x 1080 screen at 150 % is only 1280 x 720 for programs."""
+    figure.canvas.manager.set_window_title(title)
+    window = getattr(figure.canvas.manager, "window", None)
+    if window is None:  # drawing without a screen, as the tests do
+        return
+    area = window.screen().availableGeometry()
+    frame, inner = window.frameGeometry(), window.geometry()
+    window.resize(min(inner.width(), area.width() - (frame.width() - inner.width())),
+                  min(inner.height(), area.height() - (frame.height() - inner.height())))
+    move_onto_screen(window)
+
+
+def create_application():
+    """The Qt application, scaled together with the display (Windows at 125-200 %).
+
+    The windows place everything at fixed pixel positions. Without this, only some parts grow with the display
+    scaling, and they cover each other."""
+    QApplication.setHighDpiScaleFactorRoundingPolicy(QtCore.Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
+    QApplication.setAttribute(QtCore.Qt.AA_EnableHighDpiScaling)
+    QApplication.setAttribute(QtCore.Qt.AA_UseHighDpiPixmaps)
+    return QApplication(sys.argv)
+
+
 if __name__ == '__main__':
-    app = QApplication(sys.argv)
+    app = create_application()
     ex = App()
     sys.exit(app.exec_())

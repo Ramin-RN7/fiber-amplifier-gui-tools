@@ -43,6 +43,8 @@ Before publishing, I updated the tools with AI assistance. Each change is in a s
 - Added a warning when the two solvers disagree in the reflection tool.
 - Fixed display problems: plot windows closing right after opening, cut-off labels and overlapping buttons.
   Named the plot windows.
+- Made the programs follow Windows display scaling. Before, at 125 % and above, the info icons covered parts of
+  the labels. Plot windows that would not fit on the screen are made smaller.
 - Made the reflection tool refuse a spatial grid that is too coarse for the dynamic solver, and the ASE tool
   refuse fibers that can use up all the memory.
 - Moved SciPy from 1.9.3 to 1.11.4. The old version crashed on a processor with AMD's Zen 5 design, which its
@@ -95,7 +97,8 @@ disagreement warning appears. One test repeats the ASE calculation with the math
 where the old SciPy crashed.
 
 `tests/gui_smoke.py` opens both tools on the real display, presses **Simulate** and checks the plot windows, the
-sample values, an invalid input and that labels and buttons fit. It saves pictures in `gui-smoke/`.
+sample values, an invalid input, that labels and buttons fit and that the windows are on the screen. It saves
+pictures in `gui-smoke/`.
 
 [GitHub Actions](https://github.com/Ramin-RN7/fiber-amplifier-gui-tools/actions) runs the tests on Windows and
 Ubuntu and, on Windows, also the window check. Its Windows machine is Windows Server at 100 % display scaling,
@@ -116,6 +119,9 @@ not a Windows 11 desktop. macOS has not been tested.
 - The ASE tool refuses fibers above a length times ion number density of 2e27. A 100 m fiber at 2e25 already needs
   about 2.7 GB of memory. Some inputs within the limit still end with "The calculation failed".
 - The window does not respond while a simulation is running, and the window layout has a fixed size.
+- Display scaling from 100 % to 200 % was checked on Linux with an emulated setting, not on a real Windows screen.
+  On a 1920 x 1080 screen at 175 % or more the input window of the reflection tool can be taller than the screen;
+  use 150 % or less there.
 
 ## License
 

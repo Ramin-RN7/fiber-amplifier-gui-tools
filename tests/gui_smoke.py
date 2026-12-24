@@ -39,23 +39,26 @@ def check(condition, text):
 
 
 def cut_off(window):
-    """Texts of labels and buttons that another field covers, or that run out of the window."""
-    fields = window.findChildren((QLineEdit, QPushButton))
+    """Texts of labels and buttons that another button or field covers, or that run out of the window."""
+    size = window.geometry()  # window.width is a number in these tools
+    others = window.findChildren((QLineEdit, QPushButton))
     bad = []
     for widget in window.findChildren((QLabel, QPushButton)):
         text = widget.text()
         if not text or text.startswith("|"):  # icon-only buttons and the decorative line
             continue
-        box = widget.geometry()
-        right = box.x() + widget.sizeHint().width()
-        limit = window.geometry().width()  # window.width is a number in these tools
-        for other in fields:
-            area = other.geometry()
-            if other is not widget and area.x() > box.x() and area.top() < box.bottom() and box.top() < area.bottom():
-                limit = min(limit, area.x())
-        if right > limit + 1:
-            bad.append("{!r} by {} px".format(text[:40], right - limit))
+        area = widget.geometry()
+        area.setWidth(widget.sizeHint().width())  # the room the text needs
+        covered = any(other is not widget and other.geometry().intersects(area) for other in others)
+        if covered or area.right() > size.width() or area.bottom() > size.height():
+            bad.append(repr(text[:40]))
     return bad
+
+
+def outside_screen(windows):
+    """Titles of the windows that do not lie inside the visible part of the screen."""
+    return [w.windowTitle() for w in windows
+            if not w.screen().availableGeometry().contains(w.frameGeometry())]
 
 
 def close_dialog():
@@ -97,12 +100,16 @@ def try_tool(folder, expected):
     check(window.isVisible(), folder + ": input window is open")
     clipped = cut_off(window)
     check(clipped == [], "{}: labels and buttons fit{}".format(folder, "" if not clipped else ": " + "; ".join(clipped)))
+    check(outside_screen([window]) == [], folder + ": input window is inside the screen")
     window.grab().save(str(OUT / (folder + "-window.png")))
     press("Simulate")
     QTest.qWait(1500)  # plot windows must still be there after a moment
     managers = [plt.figure(number).canvas.manager for number in plt.get_fignums()]
     titles = [manager.get_window_title() for manager in managers if manager.window.isVisible()]
     check(len(titles) == (2 if folder.endswith("ASE") else 3), "{}: plot windows open: {}".format(folder, titles))
+    outside = outside_screen([manager.window for manager in managers])
+    check(outside == [], "{}: plot windows are inside the screen{}".format(
+        folder, "" if not outside else ": not " + "; ".join(outside)))
     for number, manager in enumerate(managers, 1):
         manager.window.grab().save(str(OUT / "{}-plot{}.png".format(folder, number)))
     for run, channel, power in expected:
@@ -122,9 +129,10 @@ def try_tool(folder, expected):
 def run_checks():
     try:
         screen = app.primaryScreen()
-        report("{} | Python {} | Qt display: {} {}x{} at {:.0f} DPI".format(
+        ratio = screen.devicePixelRatio()
+        report("{} | Python {} | Qt display: {}, {}x{} units at {:.0f} % scaling".format(
             platform.platform(), platform.python_version(), app.platformName(), screen.size().width(),
-            screen.size().height(), screen.logicalDotsPerInch()))
+            screen.size().height(), 100 * ratio * screen.logicalDotsPerInch() / 96))
         record_results()
         try_tool("PowerEvolutionASE", [(0, 0, 217.0)])
         try_tool("PowerEvolutionReflection", [(0, "amplified_signal", 448.0), (0, "backreflection", 159.1),
@@ -138,7 +146,10 @@ def run_checks():
 
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
-    app = QApplication(sys.argv)
+    spec = importlib.util.spec_from_file_location("startup", ROOT / "PowerEvolutionASE" / "main.py")
+    startup = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(startup)
+    app = startup.create_application()  # the same start-up, with display scaling, as the tools themselves
     app.setQuitOnLastWindowClosed(False)
     timer = QTimer()
     timer.timeout.connect(close_dialog)
