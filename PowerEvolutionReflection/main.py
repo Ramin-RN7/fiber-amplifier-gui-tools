@@ -391,6 +391,19 @@ class App(QWidget):
                                                                                              b * 1000))
         return None
 
+    def grid_warning(self, simulation):
+        """The dynamic solver breaks down when absorption plus loss (1/m) times the distance between two spatial
+        nodes reaches 1: the pump can then be lost right after the first node. Returns a message, or None."""
+        loss = simulation.channels.get_absorption() + simulation.channels.get_background_loss()
+        needed = int(float(max(loss)) * simulation.fiber.length) + 2  # smallest number keeping it below 1
+        if int(self.SpatialNodes.text()) >= needed:
+            return None
+        if needed > 5000:
+            return ('This fiber is too long or too heavily doped for this program: the dynamic solver would need '
+                    'at least {} spatial nodes, and the limit is 5000. Nothing was calculated.'.format(needed))
+        return ('Spatial Nodes is too small for this fiber, so the dynamic solver would give wrong results. '
+                'Use at least {}. Nothing was calculated.'.format(needed))
+
     def show_warning(self, message):
         msg = QMessageBox()
         msg.setWindowTitle("Attention")
@@ -597,6 +610,10 @@ class App(QWidget):
                 simulation.add_backward_signal(wl=float(self.SignalWaveLength.text()),
                                                input_power=0.0,
                                                channel_id='backreflection')
+                warning = self.grid_warning(simulation)
+                if warning:
+                    self.show_warning(warning)
+                    return
                 result = simulation.run(int(self.SpatialNodes.text()), dt=1e-7, stop_at_steady_state=True)
                 result.plot_power_evolution()
                 plt.gcf().canvas.manager.set_window_title('With back-reflection (dynamic solver)')

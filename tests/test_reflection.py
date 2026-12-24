@@ -37,9 +37,26 @@ def test_warns_when_the_two_solvers_disagree(reflection):
     ("EndReflectanceWithoutAngle", "4", "above 1"),
     ("SpatialNodes", "1", "from 10 to 5000"),
     ("TimeSteps", "3e5", "whole number"),
+    ("lengthofFiber", "300", "too long"),
 ])
 def test_bad_input_is_refused_before_calculating(reflection, field, value, message):
     reflection.run(**{field: value})
     assert len(reflection.warnings) == 1 and message in reflection.warnings[0]
     assert reflection.results == []
     assert plt.get_fignums() == []
+
+
+def test_refuses_a_grid_too_coarse_for_the_dynamic_solver(reflection):
+    reflection.run(lengthofFiber="30")  # 180 nodes over 30 m: the pump would be lost after the first node
+    assert len(reflection.warnings) == 1 and "at least 637" in reflection.warnings[0]
+    assert reflection.results == []
+    assert plt.get_fignums() == []
+
+
+def test_long_fibre_with_enough_nodes_matches_the_steady_state_solver(reflection):
+    reflection.run(lengthofFiber="30", SpatialNodes="637")
+    assert reflection.warnings == []
+    steady = reflection.output_mw(2, "amplified_signal")
+    assert reflection.output_mw(0, "amplified_signal") == pytest.approx(steady, rel=0.01)
+    assert reflection.output_mw(0, "backreflection") == pytest.approx(
+        reflection.output_mw(2, "backreflection"), rel=0.06)
