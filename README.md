@@ -6,6 +6,10 @@ open-source library [PyFiberAmp](https://github.com/Jomiri/pyfiberamp); my part 
 
 These are simulations only. None of the results have been compared with a measurement on real hardware.
 
+**[Application report (PDF)](docs/yb-fiber-amplifier-application-report.pdf):** what the two tools calculate, worked
+examples with the sample values, screenshots and the limits of the results. The report and the simulation runs
+behind its tables were prepared with AI assistance in 2026.
+
 ## The two tools
 
 **PowerEvolutionASE** shows how signal and pump power change along the fiber, how much of the ytterbium is
@@ -21,6 +25,10 @@ watts and background loss in 1/m.
 
 ![Input window of PowerEvolutionReflection](docs/reflection-window.png)
 ![Amplifier with end reflection for the sample values](docs/reflection-with.png)
+
+With the sample values and the reflection, 448.0 mW arrives at the output end of the fiber (the "output" value in the
+plot legend). About 430.1 mW actually leaves it, and 159.1 mW returns toward the input. Without the reflection,
+587.7 mW leaves the fiber.
 
 ## What is mine and what is the library's
 
@@ -90,7 +98,7 @@ The 23 tests run without a screen. With the sample and default values they expec
 | Result | Power |
 |---|---|
 | ASE tool, signal output | 217.0 mW |
-| Reflection tool, forward / backward output with reflection (dynamic solver) | 448.0 / 159.1 mW |
+| Reflection tool with reflection (dynamic solver): arriving at the output end / returning to the input | 448.0 / 159.1 mW |
 | Reflection tool, signal output without reflection (dynamic solver) | 587.7 mW |
 
 They also check that the two solvers agree there and for a 30 m fiber with enough spatial nodes, that no more
